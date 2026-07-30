@@ -1,5 +1,6 @@
 package com.alvinbanerjee.store.ecomm.controller;
 
+import com.alvinbanerjee.store.ecomm.exception.CategoryNameAlreadyExistsException;
 import com.alvinbanerjee.store.ecomm.exception.CategoryNotFoundException;
 import com.alvinbanerjee.store.ecomm.model.CategoryDto;
 import com.alvinbanerjee.store.ecomm.service.CategoryService;
@@ -65,6 +66,20 @@ class CategoryControllerTest {
 	}
 
 	@Test
+	void addCategory_returnsConflictWhenCategoryNameAlreadyExists() throws Exception {
+		when(categoryService.createCategory("Electronics"))
+				.thenThrow(new CategoryNameAlreadyExistsException("Electronics"));
+
+		mockMvc.perform(post("/api/admin/categories")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"categoryName\":\"Electronics\"}"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.status").value(409))
+				.andExpect(jsonPath("$.message").value("Category name already exists"))
+				.andExpect(jsonPath("$.details[0]").value("Category already exists with name: Electronics"));
+	}
+
+	@Test
 	void updateCategory_updatesAndReturnsCategory() throws Exception {
 		when(categoryService.updateCategory(1L, "Updated Electronics"))
 				.thenReturn(new CategoryDto(1L, "Updated Electronics"));
@@ -86,7 +101,9 @@ class CategoryControllerTest {
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("{\"categoryName\":\"Anything\"}"))
 				.andExpect(status().isNotFound())
-				.andExpect(content().string("Category not found with id: 99"));
+				.andExpect(jsonPath("$.status").value(404))
+				.andExpect(jsonPath("$.message").value("Category not found"))
+				.andExpect(jsonPath("$.details[0]").value("Category not found with id: 99"));
 	}
 
 	@Test
@@ -105,7 +122,9 @@ class CategoryControllerTest {
 
 		mockMvc.perform(delete("/api/admin/categories/{categoryId}", 99L))
 				.andExpect(status().isNotFound())
-				.andExpect(content().string("Category not found with id: 99"));
+				.andExpect(jsonPath("$.status").value(404))
+				.andExpect(jsonPath("$.message").value("Category not found"))
+				.andExpect(jsonPath("$.details[0]").value("Category not found with id: 99"));
 	}
 
 }

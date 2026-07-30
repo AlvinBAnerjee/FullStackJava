@@ -10,3 +10,6 @@ build/
 
 ### OS ###
 .DS_Store
+
+### H2 database ###
+backend/data/

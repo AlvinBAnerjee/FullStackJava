@@ -1,6 +1,7 @@
 package com.alvinbanerjee.store.ecomm.service;
 
 import com.alvinbanerjee.store.ecomm.entity.Category;
+import com.alvinbanerjee.store.ecomm.exception.CategoryNameAlreadyExistsException;
 import com.alvinbanerjee.store.ecomm.exception.CategoryNotFoundException;
 import com.alvinbanerjee.store.ecomm.model.CategoryDto;
 import com.alvinbanerjee.store.ecomm.repository.CategoryRepository;
@@ -27,6 +28,9 @@ public class CategoryServiceImpl implements CategoryService {
 	@Override
 	@Transactional
 	public CategoryDto createCategory(String categoryName) {
+		if (categoryRepository.existsByCategoryNameIgnoreCase(categoryName)) {
+			throw new CategoryNameAlreadyExistsException(categoryName);
+		}
 		Category saved = categoryRepository.save(new Category(categoryName));
 		return toDto(saved);
 	}
@@ -36,6 +40,9 @@ public class CategoryServiceImpl implements CategoryService {
 	public CategoryDto updateCategory(Long categoryId, String categoryName) {
 		Category category = categoryRepository.findById(categoryId)
 				.orElseThrow(() -> new CategoryNotFoundException(categoryId));
+		if (categoryRepository.existsByCategoryNameIgnoreCaseAndCategoryIdNot(categoryName, categoryId)) {
+			throw new CategoryNameAlreadyExistsException(categoryName);
+		}
 		category.setCategoryName(categoryName);
 		return toDto(category);
 	}

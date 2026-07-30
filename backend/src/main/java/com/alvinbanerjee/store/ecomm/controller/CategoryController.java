@@ -2,6 +2,7 @@ package com.alvinbanerjee.store.ecomm.controller;
 
 import com.alvinbanerjee.store.ecomm.model.CategoryDto;
 import com.alvinbanerjee.store.ecomm.service.CategoryService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,13 +23,13 @@ public class CategoryController {
 	}
 
 	@PostMapping("/admin/categories")
-	public ResponseEntity<CategoryDto> addCategory(@RequestBody CategoryDto categoryRequest) {
+	public ResponseEntity<CategoryDto> addCategory(@RequestBody @Valid CategoryDto categoryRequest) {
 		CategoryDto created = categoryService.createCategory(categoryRequest.categoryName());
 		return new ResponseEntity<>(created, HttpStatus.CREATED);
 	}
 
 	@PutMapping("/admin/categories/{categoryId}")
-	public ResponseEntity<CategoryDto> updateCategory(@PathVariable Long categoryId, @RequestBody CategoryDto categoryRequest) {
+	public ResponseEntity<CategoryDto> updateCategory(@PathVariable Long categoryId, @RequestBody @Valid CategoryDto categoryRequest) {
 		CategoryDto updated = categoryService.updateCategory(categoryId, categoryRequest.categoryName());
 		return ResponseEntity.ok(updated);
 	}
