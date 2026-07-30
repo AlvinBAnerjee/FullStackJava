@@ -1,57 +1,58 @@
 package com.alvinbanerjee.store.ecomm.service;
 
+import com.alvinbanerjee.store.ecomm.entity.Category;
 import com.alvinbanerjee.store.ecomm.exception.CategoryNotFoundException;
 import com.alvinbanerjee.store.ecomm.model.CategoryDto;
+import com.alvinbanerjee.store.ecomm.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
+@Transactional(readOnly = true)
 public class CategoryServiceImpl implements CategoryService {
 
-	private final List<CategoryDto> categories = new ArrayList<>();
-	private final AtomicLong idGenerator = new AtomicLong(0);
+	private final CategoryRepository categoryRepository;
 
-	@Override
-	public synchronized List<CategoryDto> getCategories() {
-		return List.copyOf(categories);
+	public CategoryServiceImpl(CategoryRepository categoryRepository) {
+		this.categoryRepository = categoryRepository;
 	}
 
 	@Override
-	public synchronized CategoryDto createCategory(String categoryName) {
-		CategoryDto category = new CategoryDto(idGenerator.getAndIncrement(), categoryName);
-		categories.add(category);
-		return category;
+	public List<CategoryDto> getCategories() {
+		return categoryRepository.findAll().stream()
+				.map(this::toDto)
+				.toList();
 	}
 
 	@Override
-	public synchronized CategoryDto updateCategory(Long categoryId, String categoryName) {
-		Optional<CategoryDto> existing = categories.stream()
-				.filter(category -> category.categoryId().equals(categoryId))
-				.findFirst();
-		if (existing.isEmpty()) {
-			throw new CategoryNotFoundException(categoryId);
-		}
-
-		CategoryDto updated = new CategoryDto(categoryId, categoryName);
-		categories.set(categories.indexOf(existing.get()), updated);
-
-		return updated;
+	@Transactional
+	public CategoryDto createCategory(String categoryName) {
+		Category saved = categoryRepository.save(new Category(categoryName));
+		return toDto(saved);
 	}
 
 	@Override
-	public synchronized CategoryDto deleteCategory(Long categoryId) {
-		CategoryDto deleted = categories.stream()
-				.filter(category -> category.categoryId().equals(categoryId))
-				.findFirst()
+	@Transactional
+	public CategoryDto updateCategory(Long categoryId, String categoryName) {
+		Category category = categoryRepository.findById(categoryId)
 				.orElseThrow(() -> new CategoryNotFoundException(categoryId));
+		category.setCategoryName(categoryName);
+		return toDto(category);
+	}
 
-		categories.remove(deleted);
+	@Override
+	@Transactional
+	public CategoryDto deleteCategory(Long categoryId) {
+		Category category = categoryRepository.findById(categoryId)
+				.orElseThrow(() -> new CategoryNotFoundException(categoryId));
+		categoryRepository.delete(category);
+		return toDto(category);
+	}
 
-		return deleted;
+	private CategoryDto toDto(Category category) {
+		return new CategoryDto(category.getCategoryId(), category.getCategoryName());
 	}
 
 }
