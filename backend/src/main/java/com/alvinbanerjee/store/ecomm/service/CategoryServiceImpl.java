@@ -4,20 +4,18 @@ import com.alvinbanerjee.store.ecomm.entity.Category;
 import com.alvinbanerjee.store.ecomm.exception.CategoryNotFoundException;
 import com.alvinbanerjee.store.ecomm.model.CategoryDto;
 import com.alvinbanerjee.store.ecomm.repository.CategoryRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class CategoryServiceImpl implements CategoryService {
 
 	private final CategoryRepository categoryRepository;
-
-	public CategoryServiceImpl(CategoryRepository categoryRepository) {
-		this.categoryRepository = categoryRepository;
-	}
 
 	@Override
 	public List<CategoryDto> getCategories() {

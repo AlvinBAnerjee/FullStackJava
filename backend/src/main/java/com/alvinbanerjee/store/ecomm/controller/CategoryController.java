@@ -2,6 +2,7 @@ package com.alvinbanerjee.store.ecomm.controller;
 
 import com.alvinbanerjee.store.ecomm.model.CategoryDto;
 import com.alvinbanerjee.store.ecomm.service.CategoryService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -10,13 +11,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class CategoryController {
 
 	private final CategoryService categoryService;
-
-	public CategoryController(CategoryService categoryService) {
-		this.categoryService = categoryService;
-	}
 
 	@GetMapping("/public/categories")
 	public List<CategoryDto> getCategories() {
