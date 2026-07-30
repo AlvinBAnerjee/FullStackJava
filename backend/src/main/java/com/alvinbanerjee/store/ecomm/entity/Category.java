@@ -14,6 +14,7 @@ import lombok.Setter;
 @Entity
 @Table(name = "categories")
 @Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Category {
@@ -21,9 +22,9 @@ public class Category {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@EqualsAndHashCode.Include
+	@Setter(AccessLevel.NONE)
 	private Long categoryId;
 
-	@Setter
 	private String categoryName;
 
 	public Category(String categoryName) {
