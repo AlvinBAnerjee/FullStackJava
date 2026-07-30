@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
@@ -27,17 +28,28 @@ public class CategoryServiceImpl implements CategoryService {
 	}
 
 	@Override
+	public synchronized CategoryDto updateCategory(Long categoryId, String categoryName) {
+		Optional<CategoryDto> existing = categories.stream()
+				.filter(category -> category.categoryId().equals(categoryId))
+				.findFirst();
+		if (existing.isEmpty()) {
+			throw new CategoryNotFoundException(categoryId);
+		}
+
+		CategoryDto updated = new CategoryDto(categoryId, categoryName);
+		categories.set(categories.indexOf(existing.get()), updated);
+
+		return updated;
+	}
+
+	@Override
 	public synchronized CategoryDto deleteCategory(Long categoryId) {
 		CategoryDto deleted = categories.stream()
 				.filter(category -> category.categoryId().equals(categoryId))
 				.findFirst()
 				.orElseThrow(() -> new CategoryNotFoundException(categoryId));
 
-		List<CategoryDto> remaining = categories.stream()
-				.filter(category -> !category.categoryId().equals(categoryId))
-				.toList();
-		categories.clear();
-		categories.addAll(remaining);
+		categories.remove(deleted);
 
 		return deleted;
 	}

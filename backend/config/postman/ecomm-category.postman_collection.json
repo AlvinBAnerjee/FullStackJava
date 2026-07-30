@@ -48,6 +48,27 @@
 			}
 		},
 		{
+			"name": "Update Category",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"categoryName\": \"Updated Electronics\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/admin/categories/{{categoryId}}",
+					"host": ["{{baseUrl}}"],
+					"path": ["api", "admin", "categories", "{{categoryId}}"]
+				}
+			}
+		},
+		{
 			"name": "Delete Category",
 			"request": {
 				"method": "DELETE",

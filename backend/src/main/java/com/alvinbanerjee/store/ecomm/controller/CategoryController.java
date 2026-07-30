@@ -29,6 +29,12 @@ public class CategoryController {
 		return new ResponseEntity<>(created, HttpStatus.CREATED);
 	}
 
+	@PutMapping("/admin/categories/{categoryId}")
+	public ResponseEntity<CategoryDto> updateCategory(@PathVariable Long categoryId, @RequestBody CategoryDto categoryRequest) {
+		CategoryDto updated = categoryService.updateCategory(categoryId, categoryRequest.categoryName());
+		return ResponseEntity.ok(updated);
+	}
+
 	@DeleteMapping("/admin/categories/{categoryId}")
 	public ResponseEntity<CategoryDto> deleteCategory(@PathVariable Long categoryId) {
 		CategoryDto deleted = categoryService.deleteCategory(categoryId);

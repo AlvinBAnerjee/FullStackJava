@@ -10,6 +10,8 @@ public interface CategoryService {
 
 	CategoryDto createCategory(String categoryName);
 
+	CategoryDto updateCategory(Long categoryId, String categoryName);
+
 	CategoryDto deleteCategory(Long categoryId);
 
 }
