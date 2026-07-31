@@ -3,12 +3,18 @@ package com.alvinbanerjee.store.ecomm.service;
 import com.alvinbanerjee.store.ecomm.entity.Category;
 import com.alvinbanerjee.store.ecomm.exception.CategoryNotFoundException;
 import com.alvinbanerjee.store.ecomm.model.CategoryDto;
+import com.alvinbanerjee.store.ecomm.model.CategoryPageResponse;
 import com.alvinbanerjee.store.ecomm.repository.CategoryRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
@@ -29,26 +35,34 @@ class CategoryServiceImplTest {
 	private CategoryServiceImpl categoryService;
 
 	@Test
-	void getCategories_returnsAllCategoriesMappedToDtos() {
+	void getCategories_returnsPageOfCategoriesMappedToDtos() {
 		Category electronics = categoryWithId(1L, "Electronics");
 		Category books = categoryWithId(2L, "Books");
-		when(categoryRepository.findAll()).thenReturn(List.of(electronics, books));
+		Pageable pageable = PageRequest.of(0, 20, Sort.by("categoryId").ascending());
+		Page<Category> page = new PageImpl<>(List.of(electronics, books), pageable, 2);
+		when(categoryRepository.findAll(any(Pageable.class))).thenReturn(page);
 
-		List<CategoryDto> result = categoryService.getCategories();
+		CategoryPageResponse result = categoryService.getCategories(0, 20, "categoryId", "asc");
 
-		assertThat(result).containsExactly(
+		assertThat(result.content()).containsExactly(
 				new CategoryDto(1L, "Electronics"),
 				new CategoryDto(2L, "Books")
 		);
+		assertThat(result.pageNumber()).isZero();
+		assertThat(result.pageSize()).isEqualTo(20);
+		assertThat(result.totalElements()).isEqualTo(2);
+		assertThat(result.totalPages()).isEqualTo(1);
+		assertThat(result.lastPage()).isTrue();
 	}
 
 	@Test
-	void getCategories_returnsEmptyListWhenNoCategoriesExist() {
-		when(categoryRepository.findAll()).thenReturn(List.of());
+	void getCategories_returnsEmptyContentWhenNoCategoriesExist() {
+		Pageable pageable = PageRequest.of(0, 20, Sort.by("categoryId").ascending());
+		when(categoryRepository.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(), pageable, 0));
 
-		List<CategoryDto> result = categoryService.getCategories();
+		CategoryPageResponse result = categoryService.getCategories(0, 20, "categoryId", "asc");
 
-		assertThat(result).isEmpty();
+		assertThat(result.content()).isEmpty();
 	}
 
 	@Test

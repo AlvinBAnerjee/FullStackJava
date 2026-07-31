@@ -1,12 +1,11 @@
 package com.alvinbanerjee.store.ecomm.service;
 
 import com.alvinbanerjee.store.ecomm.model.CategoryDto;
-
-import java.util.List;
+import com.alvinbanerjee.store.ecomm.model.CategoryPageResponse;
 
 public interface CategoryService {
 
-	List<CategoryDto> getCategories();
+	CategoryPageResponse getCategories(int pageNumber, int pageSize, String sortBy, String sortDirection);
 
 	CategoryDto createCategory(String categoryName);
 

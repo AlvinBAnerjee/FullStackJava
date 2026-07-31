@@ -1,14 +1,13 @@
 package com.alvinbanerjee.store.ecomm.controller;
 
 import com.alvinbanerjee.store.ecomm.model.CategoryDto;
+import com.alvinbanerjee.store.ecomm.model.CategoryPageResponse;
 import com.alvinbanerjee.store.ecomm.service.CategoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -18,8 +17,12 @@ public class CategoryController {
 	private final CategoryService categoryService;
 
 	@GetMapping("/public/categories")
-	public List<CategoryDto> getCategories() {
-		return categoryService.getCategories();
+	public ResponseEntity<CategoryPageResponse> getCategories(
+			@RequestParam(defaultValue = "0") int pageNumber,
+			@RequestParam(defaultValue = "20") int pageSize,
+			@RequestParam(defaultValue = "categoryId") String sortBy,
+			@RequestParam(defaultValue = "asc") String sortDir) {
+		return ResponseEntity.ok(categoryService.getCategories(pageNumber, pageSize, sortBy, sortDir));
 	}
 
 	@PostMapping("/admin/categories")

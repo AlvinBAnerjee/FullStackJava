@@ -4,12 +4,15 @@ import com.alvinbanerjee.store.ecomm.entity.Category;
 import com.alvinbanerjee.store.ecomm.exception.CategoryNameAlreadyExistsException;
 import com.alvinbanerjee.store.ecomm.exception.CategoryNotFoundException;
 import com.alvinbanerjee.store.ecomm.model.CategoryDto;
+import com.alvinbanerjee.store.ecomm.model.CategoryPageResponse;
 import com.alvinbanerjee.store.ecomm.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -19,10 +22,19 @@ public class CategoryServiceImpl implements CategoryService {
 	private final CategoryRepository categoryRepository;
 
 	@Override
-	public List<CategoryDto> getCategories() {
-		return categoryRepository.findAll().stream()
-				.map(this::toDto)
-				.toList();
+	public CategoryPageResponse getCategories(int pageNumber, int pageSize, String sortBy, String sortDirection) {
+		Sort sort = "desc".equalsIgnoreCase(sortDirection) ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+		Pageable pageable = PageRequest.of(pageNumber, pageSize, sort);
+		Page<Category> page = categoryRepository.findAll(pageable);
+
+		return new CategoryPageResponse(
+				page.getContent().stream().map(this::toDto).toList(),
+				page.getNumber(),
+				page.getSize(),
+				page.getTotalElements(),
+				page.getTotalPages(),
+				page.isLast()
+		);
 	}
 
 	@Override

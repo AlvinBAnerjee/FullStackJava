@@ -20,9 +20,27 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "{{baseUrl}}/api/public/categories",
+					"raw": "{{baseUrl}}/api/public/categories?pageNumber=0&pageSize=20&sortBy=categoryId&sortDir=asc",
 					"host": ["{{baseUrl}}"],
-					"path": ["api", "public", "categories"]
+					"path": ["api", "public", "categories"],
+					"query": [
+						{
+							"key": "pageNumber",
+							"value": "0"
+						},
+						{
+							"key": "pageSize",
+							"value": "20"
+						},
+						{
+							"key": "sortBy",
+							"value": "categoryId"
+						},
+						{
+							"key": "sortDir",
+							"value": "asc"
+						}
+					]
 				}
 			}
 		},

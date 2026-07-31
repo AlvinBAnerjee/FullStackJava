@@ -3,6 +3,7 @@ package com.alvinbanerjee.store.ecomm.controller;
 import com.alvinbanerjee.store.ecomm.exception.CategoryNameAlreadyExistsException;
 import com.alvinbanerjee.store.ecomm.exception.CategoryNotFoundException;
 import com.alvinbanerjee.store.ecomm.model.CategoryDto;
+import com.alvinbanerjee.store.ecomm.model.CategoryPageResponse;
 import com.alvinbanerjee.store.ecomm.service.CategoryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,27 +29,32 @@ class CategoryControllerTest {
 	private CategoryService categoryService;
 
 	@Test
-	void getCategories_returnsAllCategories() throws Exception {
-		when(categoryService.getCategories()).thenReturn(List.of(
-				new CategoryDto(1L, "Electronics"),
-				new CategoryDto(2L, "Books")
-		));
+	void getCategories_returnsPageOfCategories() throws Exception {
+		CategoryPageResponse response = new CategoryPageResponse(
+				List.of(new CategoryDto(1L, "Electronics"), new CategoryDto(2L, "Books")),
+				0, 20, 2, 1, true
+		);
+		when(categoryService.getCategories(0, 20, "categoryId", "asc")).thenReturn(response);
 
 		mockMvc.perform(get("/api/public/categories"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.length()").value(2))
-				.andExpect(jsonPath("$[0].categoryId").value(1))
-				.andExpect(jsonPath("$[0].categoryName").value("Electronics"))
-				.andExpect(jsonPath("$[1].categoryName").value("Books"));
+				.andExpect(jsonPath("$.content.length()").value(2))
+				.andExpect(jsonPath("$.content[0].categoryId").value(1))
+				.andExpect(jsonPath("$.content[0].categoryName").value("Electronics"))
+				.andExpect(jsonPath("$.content[1].categoryName").value("Books"))
+				.andExpect(jsonPath("$.totalElements").value(2))
+				.andExpect(jsonPath("$.totalPages").value(1))
+				.andExpect(jsonPath("$.lastPage").value(true));
 	}
 
 	@Test
-	void getCategories_returnsEmptyListWhenNoneExist() throws Exception {
-		when(categoryService.getCategories()).thenReturn(List.of());
+	void getCategories_returnsEmptyContentWhenNoneExist() throws Exception {
+		CategoryPageResponse response = new CategoryPageResponse(List.of(), 0, 20, 0, 0, true);
+		when(categoryService.getCategories(0, 20, "categoryId", "asc")).thenReturn(response);
 
 		mockMvc.perform(get("/api/public/categories"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.length()").value(0));
+				.andExpect(jsonPath("$.content.length()").value(0));
 	}
 
 	@Test
