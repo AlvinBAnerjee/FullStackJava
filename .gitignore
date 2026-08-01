@@ -13,3 +13,7 @@ build/
 
 ### H2 database ###
 backend/data/
+/data/
+
+### Runtime logs ###
+bootrun.log
