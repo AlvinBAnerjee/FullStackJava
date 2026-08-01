@@ -1,0 +1,23 @@
+# Activated only when the "social-only" profile is on, e.g.:
+#   ./gradlew bootRun --args='--spring.profiles.active=social-only'
+#   java -jar app.jar --spring.profiles.active=social-only
+#   (or set SPRING_PROFILES_ACTIVE=social-only)
+#
+# These values are layered ON TOP of application.yaml when the profile is active.
+spring:
+  application:
+    name: social-only
+  # A separate H2 file so the social schema (social_users / social_groups /
+  # social_posts / user_group) does not share the ecomm database.
+  datasource:
+    url: jdbc:h2:file:./data/socialdb
+  jpa:
+    hibernate:
+      ddl-auto: update
+    # open-in-view is left at its Spring Boot default (true) on purpose: it keeps
+    # the Hibernate session open during JSON serialization, so the LAZY groups/posts
+    # collections can initialise while Jackson walks the returned entities.
+
+logging:
+  level:
+    com.alvinbanerjee.social: DEBUG

@@ -5,13 +5,19 @@ import com.alvinbanerjee.store.ecomm.model.CategoryPageResponse;
 import com.alvinbanerjee.store.ecomm.service.CategoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
+@Validated
+// Complement of SocialController's @Profile("social-only"): under the social-only
+// profile the ecomm endpoints switch off, making the profile truly "social only".
+@Profile("!social-only")
 public class CategoryController {
 
 	private final CategoryService categoryService;
